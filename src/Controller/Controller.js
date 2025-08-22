@@ -3,6 +3,7 @@ import NoteModel from "../Model/Note.js";
 export async function getAllNotes(_, res) {
   try {
     const note = await NoteModel.find().sort({ createdAt: -1 });
+    if (!note) return res.status(404).json({ message: "not found" });
     res.status(200).json(note);
   } catch (e) {
     console.error("error is : ", e);
@@ -13,8 +14,8 @@ export async function createNotes(req, res) {
   try {
     const { title, content } = req.body;
     const newNotes = new NoteModel({ title: title, content: content });
-    await newNotes.save();
-    res.status(201).json({ message: "created" });
+    const savedNote = await newNotes.save();
+    res.status(201).json(savedNote);
   } catch (error) {
     console.error("error : ", error);
     res.status(500).json({ message: "failure in createNotes internal" });
@@ -33,7 +34,7 @@ export async function updateNote(req, res) {
       { new: true },
     );
     if (!UpdatedNote) return res.status(404).json({ message: "Not Found " });
-    res.status(200).json({ UpdatedNote });
+    res.status(200).json(UpdatedNote);
   } catch (error) {
     console.error("error in : ", error);
     res.status(500).json({ message: "failure in updateNote internal" });
@@ -43,7 +44,7 @@ export async function getSpecificNote(req, res) {
   try {
     const SpecificNote = await NoteModel.findById(req.params.id);
     if (!SpecificNote) return res.status(404).json({ message: "not found " });
-    res.status(200).json({ SpecificNote });
+    res.status(200).json(SpecificNote);
   } catch (error) {
     console.error("error is : ", error);
     res.status(500).json({ message: "There is Failure In getSpecificNote" });
@@ -51,13 +52,9 @@ export async function getSpecificNote(req, res) {
 }
 export async function deleteNotes(req, res) {
   try {
-    const { title, content } = req.body;
-    const DeletedNote = await NoteModel.findByIdAndDelete(req.params.id, {
-      title,
-      content,
-    });
-    if (!DeletedNote) res.status(404).json({ message: "Note Not Found " });
-    res.status(200).json({ DeletedNote });
+    const note = await NoteModel.findByIdAndDelete(req.params.id);
+    if (!note) return res.status(404).json({ message: "not found" });
+    res.status(200).json(note);
   } catch (error) {
     console.error("error is : ", error);
     res.status(500).json({ message: "failure in deleteNotes internal" });
